@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerunds & Infinitives Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Academic Typography & Magoosh-inspired Colors */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bfdbfe 100%);
+            color: #1e3a8a;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scene {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 1rem;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            border-radius: 1rem;
+            background-color: white;
+            border: 2px solid #eff6ff;
+        }
+
+        .card-face--front {
+            /* Front side styles */
+        }
+
+        .card-face--back {
+            transform: rotateY(180deg);
+            background-color: #f8fafc;
+            border-color: #dbeafe;
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 0.875rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            font-weight: bold;
+            font-family: sans-serif; /* Keep badge sans-serif for modern contrast */
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            font-size: 1rem;
+            color: #94a3b8;
+            font-family: sans-serif;
+        }
+
+        /* Button hover effects */
+        .btn-hover-lift {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-hover-lift:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .btn-hover-lift:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Pulse animation for timer warning */
+        @keyframes pulse-red {
+            0%, 100% { color: #ef4444; }
+            50% { color: #991b1b; }
+        }
+        .timer-warning {
+            animation: pulse-red 1s infinite;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="max-w-4xl mx-auto w-full flex flex-col md:flex-row justify-between items-center mb-8 gap-4 bg-white/60 p-4 rounded-xl shadow-sm backdrop-blur-sm border border-white/50">
+        <div>
+            <h1 class="text-3xl font-bold text-blue-900 leading-tight">Gerunds & Infinitives</h1>
+            <p class="text-blue-700 text-lg italic">LESSON 2 (Putter • M.4)</p>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <div class="flex flex-col items-center">
+                <span class="text-sm font-sans text-blue-600 font-bold uppercase tracking-wide">Time Remaining</span>
+                <div id="timerDisplay" class="text-3xl font-bold text-blue-800 font-sans tracking-widest bg-blue-100 px-4 py-1 rounded-lg shadow-inner">
+                    15:00
+                </div>
+            </div>
+            <div class="flex flex-col items-center">
+                <span class="text-sm font-sans text-blue-600 font-bold uppercase tracking-wide">Progress</span>
+                <div class="text-2xl font-bold text-blue-800 font-sans">
+                    <span id="currentCardNum">1</span> / <span id="totalCardsNum">30</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="appContainer" class="flex-grow flex flex-col items-center justify-center w-full">
+        
+        <!-- The Flashcard -->
+        <div class="scene mb-8">
+            <div class="card" id="flashcard" onclick="toggleFlip()">
+                <div class="card-face card-face--front">
+                    <div class="card-number" id="frontNumber">#1</div>
+                    <div class="category-badge" id="frontCategory">Category</div>
+                    <div class="text-center px-4">
+                        <p class="text-gray-500 italic mb-4 font-sans text-sm">Click card to reveal answer</p>
+                        <h2 id="cardFrontText" class="text-4xl md:text-5xl font-bold text-blue-950 leading-snug">
+                            enjoy + ____ ?
+                        </h2>
+                    </div>
+                </div>
+                <div class="card-face card-face--back">
+                    <div class="card-number" id="backNumber">#1</div>
+                    <div class="category-badge" id="backCategory">Category</div>
+                    <div class="text-center px-4 w-full">
+                        <h2 id="cardBackAnswer" class="text-3xl md:text-4xl font-bold text-green-700 mb-6 leading-tight">
+                            Use -ing (gerund).
+                        </h2>
+                        <p id="cardBackExample" class="text-xl md:text-2xl text-gray-800 italic border-l-4 border-blue-400 pl-4 text-left inline-block">
+                            Ex: Putter enjoys playing football. ✓
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls (Hidden until flipped) -->
+        <div id="controls" class="flex flex-col items-center opacity-50 pointer-events-none transition-opacity duration-300">
+            <p class="text-blue-800 font-bold font-sans mb-3 text-lg">Did you know this?</p>
+            <div class="flex gap-4">
+                <button onclick="handleAnswer(false)" class="btn-hover-lift bg-white border-2 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 font-sans font-bold py-3 px-6 rounded-xl shadow-sm text-lg flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    Need Review
+                </button>
+                <button onclick="handleAnswer(true)" class="btn-hover-lift bg-blue-600 text-white hover:bg-blue-700 font-sans font-bold py-3 px-8 rounded-xl shadow-md text-lg flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                    Got It
+                </button>
+            </div>
+        </div>
+        
+        <div class="mt-8 text-center text-blue-600/80 font-sans max-w-xl">
+            <p>Knowledge Check Mode: Flip the card to check your understanding, then grade yourself to move to the next card.</p>
+        </div>
+    </main>
+
+    <!-- Results Screen (Hidden by default) -->
+    <div id="resultsScreen" class="hidden flex-grow flex flex-col items-center justify-center w-full max-w-2xl mx-auto text-center bg-white p-10 rounded-2xl shadow-xl">
+        <h2 class="text-5xl font-bold text-blue-900 mb-4">Session Complete!</h2>
+        <p id="resultsMessage" class="text-2xl text-blue-700 mb-8 italic">Great job practicing your Gerunds and Infinitives.</p>
+        
+        <div class="grid grid-cols-2 gap-6 w-full mb-8">
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                <div class="text-sm font-sans text-blue-500 font-bold uppercase">Mastered</div>
+                <div id="scoreGotIt" class="text-5xl font-bold text-green-600 mt-2">0</div>
+            </div>
+            <div class="bg-red-50 p-6 rounded-xl border border-red-100">
+                <div class="text-sm font-sans text-red-500 font-bold uppercase">To Review</div>
+                <div id="scoreReview" class="text-5xl font-bold text-red-500 mt-2">0</div>
+            </div>
+        </div>
+        
+        <button onclick="location.reload()" class="btn-hover-lift bg-blue-900 text-white hover:bg-blue-800 font-sans font-bold py-4 px-10 rounded-xl shadow-lg text-xl">
+            Practice Again
+        </button>
+    </div>
+
+    <script>
+        // Data containing all 30 flashcards
+        const flashcardsData = [
+            { front: "enjoy + ____ ?", backObj: { answer: "Use -ing (gerund).", example: "Ex: Putter enjoys playing football. ✓" }, category: "Gerund verb" },
+            { front: "mind + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: Do you mind opening the window? ✓" }, category: "Gerund verb" },
+            { front: "finish + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: He finished doing homework. ✓" }, category: "Gerund verb" },
+            { front: "avoid + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: Avoid eating too late. ✓" }, category: "Gerund verb" },
+            { front: "suggest + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: She suggested going to the park. ✓" }, category: "Gerund verb" },
+            { front: "practise + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: Putter practises swimming daily. ✓" }, category: "Gerund verb" },
+            { front: "keep + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: Keep trying! ✓" }, category: "Gerund verb" },
+            { front: "miss + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: I miss seeing my friends. ✓" }, category: "Gerund verb" },
+            { front: "consider + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: He considered joining the club. ✓" }, category: "Gerund verb" },
+            { front: "want + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: Putter wants to learn guitar. ✓" }, category: "Infinitive verb" },
+            { front: "decide + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: They decided to go cycling. ✓" }, category: "Infinitive verb" },
+            { front: "hope + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: I hope to win the match. ✓" }, category: "Infinitive verb" },
+            { front: "plan + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: We plan to travel in May. ✓" }, category: "Infinitive verb" },
+            { front: "agree + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: She agreed to help. ✓" }, category: "Infinitive verb" },
+            { front: "learn + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: He learned to draw. ✓" }, category: "Infinitive verb" },
+            { front: "promise + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: I promise to study harder. ✓" }, category: "Infinitive verb" },
+            { front: "refuse + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: He refused to give up. ✓" }, category: "Infinitive verb" },
+            { front: "choose + ____ ?", backObj: { answer: "Use to + verb.", example: "Ex: She chose to stay home. ✓" }, category: "Infinitive verb" },
+            { front: "like + ____ ?", backObj: { answer: "Both forms OK.", example: "Ex: I like reading / to read. ✓" }, category: "Both" },
+            { front: "love + ____ ?", backObj: { answer: "Both forms OK.", example: "Ex: Putter loves swimming / to swim. ✓" }, category: "Both" },
+            { front: "hate + ____ ?", backObj: { answer: "Both forms OK.", example: "Ex: I hate waiting / to wait. ✓" }, category: "Both" },
+            { front: "start + ____ ?", backObj: { answer: "Both forms OK.", example: "Ex: It started raining / to rain. ✓" }, category: "Both" },
+            { front: "good at + ____ ?", backObj: { answer: "Use -ing (prep + gerund).", example: "Ex: He is good at drawing. ✓" }, category: "Preposition+gerund" },
+            { front: "interested in + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: She is interested in cooking. ✓" }, category: "Preposition+gerund" },
+            { front: "afraid of + ____ ?", backObj: { answer: "Use -ing.", example: "Ex: I am afraid of failing. ✓" }, category: "Preposition+gerund" },
+            { front: "by + ____ ? (how)", backObj: { answer: "Use -ing.", example: "Ex: He relaxes by listening to music. ✓" }, category: "Preposition+gerund" },
+            { front: "run → ?", backObj: { answer: "Double consonant:", example: "run → running. ✓" }, category: "Spelling" },
+            { front: "make → ?", backObj: { answer: "Drop silent -e:", example: "make → making. ✓" }, category: "Spelling" },
+            { front: "lie → ?", backObj: { answer: "ie → y:", example: "lie → lying. ✓" }, category: "Spelling" },
+            { front: "✗ I enjoy to read.", backObj: { answer: "Fix: ✓ I enjoy reading.", example: "(enjoy + -ing)" }, category: "Error-fix" }
+        ];
+
+        let currentIndex = 0;
+        let isFlipped = false;
+        let knownCount = 0;
+        let reviewCount = 0;
+        
+        // Timer Variables (15 minutes = 900 seconds)
+        let timeRemaining = 900;
+        let timerInterval;
+
+        // DOM Elements
+        const flashcardEl = document.getElementById('flashcard');
+        const controlsEl = document.getElementById('controls');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const currentCardNumEl = document.getElementById('currentCardNum');
+        const totalCardsNumEl = document.getElementById('totalCardsNum');
+        
+        const frontText = document.getElementById('cardFrontText');
+        const frontCategory = document.getElementById('frontCategory');
+        const frontNumber = document.getElementById('frontNumber');
+        
+        const backAnswer = document.getElementById('cardBackAnswer');
+        const backExample = document.getElementById('cardBackExample');
+        const backCategory = document.getElementById('backCategory');
+        const backNumber = document.getElementById('backNumber');
+
+        function initApp() {
+            document.getElementById('totalCardsNum').textContent = flashcardsData.length;
+            renderCard(currentIndex);
+            startTimer();
+        }
+
+        function renderCard(index) {
+            const card = flashcardsData[index];
+            
+            // Render Front
+            frontText.textContent = card.front;
+            frontCategory.textContent = card.category;
+            frontNumber.textContent = `#${index + 1}`;
+            
+            // Color code categories slightly for visual flair
+            const catColor = getCategoryColor(card.category);
+            frontCategory.style.backgroundColor = catColor.bg;
+            frontCategory.style.color = catColor.text;
+            backCategory.style.backgroundColor = catColor.bg;
+            backCategory.style.color = catColor.text;
+
+            // Render Back
+            backAnswer.textContent = card.backObj.answer;
+            backExample.textContent = card.backObj.example;
+            backCategory.textContent = card.category;
+            backNumber.textContent = `#${index + 1}`;
+            
+            currentCardNumEl.textContent = index + 1;
+
+            // Ensure card is not flipped initially
+            isFlipped = false;
+            flashcardEl.classList.remove('is-flipped');
+            controlsEl.classList.add('opacity-50', 'pointer-events-none');
+            controlsEl.classList.remove('opacity-100');
+        }
+
+        function getCategoryColor(category) {
+            // Assign subtle background and text colors based on category
+            if(category.includes('Gerund')) return {bg: '#dcfce7', text: '#166534'}; // Greenish
+            if(category.includes('Infinitive')) return {bg: '#fee2e2', text: '#991b1b'}; // Reddish
+            if(category.includes('Both')) return {bg: '#f3e8ff', text: '#6b21a8'}; // Purple
+            if(category.includes('Spelling')) return {bg: '#fef3c7', text: '#92400e'}; // Yellowish
+            if(category.includes('Error')) return {bg: '#ffedd5', text: '#c2410c'}; // Orange
+            return {bg: '#dbeafe', text: '#1d4ed8'}; // Default blue
+        }
+
+        function toggleFlip() {
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                flashcardEl.classList.add('is-flipped');
+                // Enable controls
+                setTimeout(() => {
+                    controlsEl.classList.remove('opacity-50', 'pointer-events-none');
+                    controlsEl.classList.add('opacity-100');
+                }, 300); // slight delay to wait for flip animation
+            } else {
+                flashcardEl.classList.remove('is-flipped');
+                // Disable controls
+                controlsEl.classList.add('opacity-50', 'pointer-events-none');
+                controlsEl.classList.remove('opacity-100');
+            }
+        }
+
+        function handleAnswer(knewIt) {
+            // Prevent clicking if not flipped (handled by pointer-events mostly, but as a safeguard)
+            if (!isFlipped) return;
+
+            if (knewIt) {
+                knownCount++;
+            } else {
+                reviewCount++;
+            }
+
+            // Move to next card or end
+            if (currentIndex < flashcardsData.length - 1) {
+                currentIndex++;
+                // Flip back over to front BEFORE loading new text to prevent flashing the next answer
+                flashcardEl.classList.remove('is-flipped');
+                controlsEl.classList.add('opacity-50', 'pointer-events-none');
+                controlsEl.classList.remove('opacity-100');
+                
+                setTimeout(() => {
+                    renderCard(currentIndex);
+                }, 400); // wait for flip back animation to mostly finish
+            } else {
+                endSession();
+            }
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if(timeRemaining <= 60) {
+                    timerDisplay.classList.add('timer-warning');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    endSession(true); // End due to timeout
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function endSession(timeout = false) {
+            clearInterval(timerInterval);
+            document.getElementById('appContainer').classList.add('hidden');
+            
+            const resultsScreen = document.getElementById('resultsScreen');
+            resultsScreen.classList.remove('hidden');
+            resultsScreen.classList.add('flex');
+
+            document.getElementById('scoreGotIt').textContent = knownCount;
+            document.getElementById('scoreReview').textContent = reviewCount;
+
+            const msgEl = document.getElementById('resultsMessage');
+            if (timeout) {
+                msgEl.textContent = "Time's up! Let's see how much you got through.";
+            } else if (knownCount === flashcardsData.length) {
+                msgEl.textContent = "Flawless! You've mastered Gerunds and Infinitives.";
+            } else if (knownCount > reviewCount) {
+                msgEl.textContent = "Great job! Keep reviewing those tricky ones.";
+            } else {
+                msgEl.textContent = "Good effort! A little more practice and you'll have it down.";
+            }
+        }
+
+        // Initialize on load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
